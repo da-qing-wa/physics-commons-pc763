@@ -1,0 +1,16 @@
+1 identical
+2 identical
+3 identical
+4 identical
+5 identical
+6 identical
+7 identical
+8 identical
+9 identical
+10 identical
+11 identical
+12 identical
+13 identical
+14 identical
+15 identical
+all b_i <= checker supported_loss; max slack = 9.746403054733729e-25 (< 1e-24 expected)

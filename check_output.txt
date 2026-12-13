@@ -1,0 +1,6 @@
+$ python3 -I check.py /abs/path/to/physics_commons_pc763/submission   # run from a fresh copy of tests/verifier
+{"valid": true, "level": "A", "milestone": "L3", "score": 0.7626500661801154, "objective": 0.7626500661801154, "objective_exact": "239506440029187266899/314044999994300000000", "improves_record": true, "outputs": 15, "mean_spectral_energy": 0.2871287464331425, "mean_replayed_energy": 0.28482930091375114, "max_relative_budget_residual": 0.00962397996463115, "message": "Resistive share checked against spectral, volume and integrated helicity budgets."}
+
+# For comparison: the package red-team file redteam/borderline_at_one_output (baseline at the record 1/2)
+$ python3 -I check.py redteam/borderline_at_one_output
+{"valid": true, "level": "A", "milestone": "L2", "score": 0.5, "objective": 0.5, "objective_exact": "1/2", "improves_record": false, "outputs": 15, "mean_spectral_energy": 0.2871287464331425, "mean_replayed_energy": 0.28482930091375114, "max_relative_budget_residual": 0.00962397996463115, "message": "Resistive share checked against spectral, volume and integrated helicity budgets."}
