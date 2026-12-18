@@ -17,8 +17,8 @@ record 0.5.
    - Eligible: spectrum times inside the volume series [0, 1129.883] with 0.55² ≤ χ² ≤ 0.65².
      χ² = Σ_{k≥4} k H / U², where U² = 2 Σ K.
    - Losses: L_s = H0 − H_L − H_S; L_v = H0 − H_v(t), with linear interpolation of `abm`;
-     L_j = 2η ∫ J_v dt, the exact integral of the linear interpolant of `jbm`, with duplicate
-     restart rows counted once.
+     L_j = 2η ∫ J_v dt, the exact integral of the linear interpolant of `jbm`, with the repeated
+     diagnostic triple counted once.
    - Audit: spread(L) ≤ 0.02|H_L|. Constraint: b_i ≤ min(L) − 0.02|H_L|.
    - Objective: min_i b_i/|H_L|. L3 if strictly > 0.5. b_i strings match
      `[0-9](\.[0-9]{1,24})?`.
@@ -38,8 +38,9 @@ record 0.5.
    - S_i/|H_L| runs from 0.762650 (output 1, t = 1012.5015) to 0.823194 (output 11).
    - Objective = 239506440029187266899/314044999994300000000 ≈ 0.762650066180116.
    - Mean spectral Ẽ_L = 0.2871287; mean replayed Ẽ_L = 0.2848293.
-   - Extra numbers: H0 = −7.618e-15; 6671 distinct volume rows (4 duplicate restart rows
-     dropped); instantaneous Rm = u_rms/(η k_f) between 478 and 520 at the eligible outputs.
+   - Extra numbers: H0 = −7.618e-15; 4 headers and 6672 numerical rows. The diagnostics
+     (t, abm, jbm) repeat once at t = 257.981, leaving 6671 distinct times. Instantaneous Rm =
+     u_rms/(η k_f) ranges from about 478 to 520 at the eligible outputs.
      Without the 2% margin, min(L)/|H_L| ranges over [0.78265, 0.84319].
    - First run: the classification line used `min(names, key=names.get)`. Pyright flagged it, so
      it became a lambda; the output was unchanged.

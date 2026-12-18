@@ -17,19 +17,17 @@ of the large-scale magnetic helicity. The paper's T_D < T_R corresponds to the r
 
 ## What the bound means
 
-Zhou and Blackman split the normalized large-scale energy as Ẽ_L = T_D + T_R (their Eq. (7)).
-T_D = −(k₁/s₁) H₂/u²_rms is "purely dynamic", and T_R = k₁ΔH/(s₁u²_rms) "is from the resistive
-loss of magnetic helicity". The prefactor k₁/(s₁u²_rms) is the same in both terms, so the ratio
-T_R/Ẽ_L equals the share of the large-scale helicity H_L that is supplied by the net helicity
-change ΔH rather than by the small-scale helicity H_S. That is the loss L divided by |H_L|, apart
-from the archived seed H₀ = −7.6·10⁻¹⁵, which is negligible here and is kept in the replay.
+[Zhou and Blackman, Eq. (7)](https://arxiv.org/pdf/2302.06042v2#page=3) split the normalized
+large-scale energy as Ẽ_L = T_D + T_R. Write h = −H_L > 0. With zero initial helicity, the common
+factor k₁/(s₁u²_rms) cancels, giving the spectral fraction T_R/Ẽ_L = 1 − H_S/h. The archive
+replay retains the seed H₀, so L_s/h = 1 − H_S/h + H₀/h. At the 15 selected times
+|H₀|/h < 1.24×10⁻¹¹.
 
-Near χ = 0.6 the paper states that T_D < T_R, i.e. T_R/Ẽ_L > 1/2, and reads this as the reason
-the pre-quenched field strength still depends on Rm. This submission puts a pointwise number on
-that statement for run A6. At every sampled output in the window, resistive helicity dissipation
-accounts for more than 76% of the large-scale helical magnetic energy, even after the
-conservative audit below. Without the 2% scoring margin, the smallest loss estimate is 78.3–84.3%
-of |H_L| across the window.
+The reported **0.762650066… is a conservative benchmark bound**. It uses the smallest of
+three loss estimates, subtracts 0.02h and rounds the loss down before dividing by h.
+The raw spectral fraction ranges from about 0.79227 to 0.85096. The paper's comparison
+T_D < T_R near χ = 0.6 uses bin averages. Establishing a bound at every eligible output
+requires the archive replay.
 
 ## Method
 
@@ -41,23 +39,44 @@ checker.
    - H_L = Σ_{k_j<4} H_j and H_S = Σ_{k_j≥4} H_j;
    - χ² = Σ_{k_j≥4} k_j H_j / U².
 
-   A spectrum time is eligible if it lies inside the volume time series and
-   0.55² ≤ χ² ≤ 0.65². There are 15 eligible outputs, all with H_L < 0 < H_S.
+   Of the 452 matched spectra, 451 fall within the volume series. The last spectrum
+   (t ≈ 1130.0015) falls after the last diagnostic (t = 1129.883) and is excluded.
+   Of those 451, 15 satisfy 0.55² ≤ χ² ≤ 0.65², all with H_L < 0 < H_S.
 2. There are three independent estimates of the helicity lost up to t_i:
    - **L_s** = H₀ − H_L − H_S, from the shell sums;
    - **L_v** = H₀ − H_v(t_i), with H_v the linear interpolant of the volume diagnostic `abm`;
    - **L_j** = 2η ∫₀^{t_i} J_v dt, the exact integral of the linear interpolant of the
-     current-helicity diagnostic `jbm` (η = 3·10⁻⁵). Four duplicate restart rows are counted once.
+     current-helicity diagnostic `jbm` (η = 3·10⁻⁵).
+
+   `time_series.dat` has **four header lines and one repeated diagnostic triple**.
+   At t = 257.981 the iteration counter resets, but `t`, `abm` and `jbm` agree across the
+   restart. Counting that triple once leaves 6,671 distinct times from 6,672 numerical rows.
 
    The three estimates agree to within 0.97% of |H_L| everywhere, which passes the checker's 2%
    audit. L_j is the smallest at every output.
 3. The largest admissible bound is S_i = min(L_s, L_v, L_j) − 0.02|H_L|. Each b_i is S_i rounded
-   **down** to 24 decimals, so b_i ≤ S_i holds exactly and the objective is the attainable maximum
-   to within about 10⁻²¹. The binding output is the first one, at t = 1012.5015 (χ = 0.581).
+   **down** to 24 decimals, so 0 ≤ S_i − b_i < 10⁻²⁴. Increasing any entry by one grid step
+   violates its own constraint. These independent upper bounds make the vector componentwise
+   maximal, so it maximizes the minimum ratio on the allowed grid. The first output binds
+   (t ≈ 1012.5015, χ ≈ 0.581).
 4. Confirmation (`crosscheck_vs_checker.py`, `crosscheck_output.txt`): my replay and the
    checker's `replay()` agree exactly, as rationals, on every quantity at all 15 outputs.
 
 The per-output table is in `solve_output.txt`.
+
+## Sensitivity checks
+
+Thanks to Xinglang Zhang and Zhiqing Cui for [review #2736](https://github.com/OpenRSI-Foundation/physics-commons/issues/2736),
+the restart correction and the following checks, reproduced with the checker’s pinned data.
+Widening the χ window to [0.54, 0.66] selects 24 outputs. Narrowing it to [0.56, 0.64] selects 10.
+
+Keep the original 15 times and assume only that `abm` and `jbm` stay between their adjacent
+samples on each interval. Bound L_v using the two `abm` endpoints and integrate the lower and
+upper endpoint values of `jbm` as step functions, including the final partial interval.
+Combining these bounds with L_s gives a relative budget spread below **0.010663** and a
+recomputed supported share above **0.7616120** after the margin, before decimal flooring.
+This conditional check gives no simulation error guarantee. The submitted decimal vector
+was verified for the specified linear interpolation only.
 
 ## Limits
 
@@ -67,9 +86,8 @@ The per-output table is in `solve_output.txt`.
   T_R/Ẽ_L should fall at higher Rm.
 - **The 2% margin is the checker's convention**, not a derived error bar on the simulation. The
   three budgets are diagnostics of the same run, so they share the run's discretization error.
-- **The record 1/2 is a qualitative comparator.** It is the paper's statement T_D < T_R, made from
-  bin averages in Fig. 1(b), and not a sharp bound computed from the archive. Any exact replay of
-  the archive exceeds it. The improvement is a narrow benchmark result, not new physics.
+- **The record 1/2 is a qualitative comparator** from Fig. 1(b). The improvement applies only
+  to the specified benchmark.
 
 ## Reproduce
 

@@ -1,3 +1,4 @@
+4 headers, 6672 diagnostic rows, 6671 unique times, duplicate at t=257.981
 1 identical
 2 identical
 3 identical
@@ -13,4 +14,4 @@
 13 identical
 14 identical
 15 identical
-all b_i <= checker supported_loss; max slack = 9.746403054733729e-25 (< 1e-24 expected)
+all bounds maximal on the 24-place grid, max slack = 9.746403054733729e-25
